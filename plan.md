@@ -1,0 +1,204 @@
+# Pattern Wishlist - Implementation Plan
+
+## Overview
+5 implementation phases to build a complete, secure, production-ready MVP in 2 hours.
+
+---
+
+## Phase 1: Database Schema & Migrations ⚙️
+**Goal**: Set up PostgreSQL schema, migrations, and Row Level Security policies in Supabase
+
+**Tasks**:
+- [ ] Create `pattern_requests` table with schema
+  - id (UUID, primary key)
+  - user_id (UUID, foreign key to auth.users)
+  - title (text, required, max 255 chars)
+  - description (text, required)
+  - created_at (timestamp)
+  - updated_at (timestamp)
+- [ ] Create `votes` table with schema
+  - id (UUID, primary key)
+  - user_id (UUID, foreign key to auth.users)
+  - pattern_request_id (UUID, foreign key to pattern_requests)
+  - created_at (timestamp)
+  - Unique constraint: (user_id, pattern_request_id)
+- [ ] Create RLS policy: Anyone can view pattern_requests
+- [ ] Create RLS policy: Authenticated users can create pattern_requests
+- [ ] Create RLS policy: Users can only edit/delete their own pattern_requests
+- [ ] Create RLS policy: Authenticated users can create votes
+- [ ] Create RLS policy: Users cannot vote for their own requests
+- [ ] Create RLS policy: Users can only delete their own votes
+- [ ] Enable CASCADE delete: pattern_requests → votes
+- [ ] Write SQL migration file with all changes
+- [ ] Test all RLS policies
+
+**Verification**:
+- [ ] Run migrations successfully in Supabase
+- [ ] Verify tables and columns exist
+- [ ] Verify unique constraints are in place
+- [ ] Verify RLS policies are enabled
+
+---
+
+## Phase 2: Authentication (Supabase Auth) 🔐
+**Goal**: Implement user sign up, login, and logout with Supabase Auth
+
+**Tasks**:
+- [ ] Install Supabase client library (`@supabase/supabase-js`)
+- [ ] Create auth context/provider for client-side state
+- [ ] Create sign-up page (`/auth/signup`)
+  - Email input field
+  - Password input field
+  - Sign up button
+  - Link to login page
+  - Display error messages
+- [ ] Create login page (`/auth/login`)
+  - Email input field
+  - Password input field
+  - Sign in button
+  - Link to sign up page
+  - Display error messages
+- [ ] Create logout button (place in layout/nav)
+- [ ] Protect routes: Redirect unauthenticated users from create/edit pages
+- [ ] Store user session in React context
+- [ ] Display user email in UI when authenticated
+
+**Verification**:
+- [ ] Sign up with email and password
+- [ ] Confirm user is created in Supabase auth.users
+- [ ] Log in with same credentials
+- [ ] Log out and verify session is cleared
+- [ ] Unauthenticated users cannot access create/edit pages
+- [ ] Protected routes show login prompt
+
+---
+
+## Phase 3: Pattern Requests (CRUD) 📝
+**Goal**: Implement viewing, creating, editing, and deleting pattern requests
+
+**Tasks**:
+- [ ] Create requests list page (`/`) showing all pattern_requests
+  - Fetch from Supabase
+  - Display: title, description, author, vote count
+  - Disable vote buttons if not authenticated
+- [ ] Create request detail view (optional, or inline)
+- [ ] Create new request page (`/requests/new`)
+  - Title input (max 255 chars, required)
+  - Description input (required)
+  - Submit button
+  - Redirect to home after success
+- [ ] Create edit request page (`/requests/[id]/edit`)
+  - Load existing request data
+  - Pre-fill form
+  - Update button
+  - Delete button
+  - Redirect to home after success
+  - Only show for authenticated user who owns the request
+- [ ] Fetch requests from Supabase with error handling
+- [ ] Implement form validation
+
+**Verification**:
+- [ ] View all requests on homepage (empty state when none exist)
+- [ ] Create a new request with title and description
+- [ ] New request appears in list immediately
+- [ ] Edit own request and verify changes persist
+- [ ] Delete own request and verify it's removed
+- [ ] Other users cannot edit/delete your requests (UI hides buttons)
+- [ ] Non-authenticated users cannot see create/edit buttons
+
+---
+
+## Phase 4: Voting System 🗳️
+**Goal**: Implement voting functionality with constraints
+
+**Tasks**:
+- [ ] Add vote count display to each request (fetch count from Supabase)
+- [ ] Create vote button for each request
+  - Disabled if not authenticated
+  - Disabled if user is the request author
+  - Disabled if user already voted
+  - Toggle behavior: click to vote, click again to remove vote
+- [ ] Implement vote create endpoint
+  - Insert vote into Supabase
+  - Enforce: user_id ≠ pattern_request user_id (RLS handles this)
+  - Handle duplicate vote error (unique constraint)
+- [ ] Implement vote remove endpoint
+  - Delete user's vote from Supabase
+  - Verify user owns the vote (RLS handles this)
+- [ ] Real-time vote count updates (optional: manual refresh or polling)
+- [ ] Display vote status: "You voted ✓" or empty
+
+**Verification**:
+- [ ] Vote count displays correctly on each request
+- [ ] Can vote for other users' requests
+- [ ] Cannot vote for own request (button disabled)
+- [ ] Cannot vote twice (button disabled after voting)
+- [ ] Can remove vote (vote count decreases)
+- [ ] Vote count updates after voting
+- [ ] Other users see updated vote count
+
+---
+
+## Phase 5: Validation & Testing 🧪
+**Goal**: Comprehensive testing of all features
+
+**Tasks**:
+- [ ] Test empty inputs
+  - Try creating request with empty title
+  - Try creating request with empty description
+  - Verify error messages display
+- [ ] Test oversized inputs
+  - Try title > 255 characters
+  - Verify truncation or error message
+  - Try very long descriptions
+- [ ] Test duplicate votes
+  - Attempt to vote twice on same request
+  - Verify only one vote is recorded
+- [ ] Test unauthorized access
+  - Try editing another user's request (URL manipulation)
+  - Try deleting another user's request (URL manipulation)
+  - Try removing another user's vote
+  - Verify denied access and error message
+- [ ] Test with two separate accounts
+  - User A creates request
+  - User B votes on User A's request
+  - User A cannot vote on their own request
+  - Verify vote counts are correct
+- [ ] Test on mobile devices
+  - Verify responsive layout
+  - Verify touch interactions work
+  - Verify forms are readable
+- [ ] Test edge cases
+  - Delete request with votes (verify votes deleted)
+  - Log out while editing
+  - Rapid-click vote button
+  - Refresh page during vote
+
+**Verification**:
+- [ ] All error messages are helpful and clear
+- [ ] Form validation prevents invalid data submission
+- [ ] Security constraints are enforced
+- [ ] Mobile UI is usable
+- [ ] No console errors during normal use
+- [ ] No unhandled promise rejections
+
+---
+
+## Deployment & Beyond 🚀
+- [ ] Deploy to Vercel (already done)
+- [ ] Security review (Milestone 6)
+- [ ] Performance monitoring
+- [ ] User feedback collection
+
+---
+
+## Success Criteria
+- ✅ Users can sign up and log in
+- ✅ Users can create, read, update, delete their own requests
+- ✅ Users can vote and remove votes from other users' requests
+- ✅ Users cannot vote for their own requests
+- ✅ Users cannot vote twice on the same request
+- ✅ All permissions enforced at database level (RLS)
+- ✅ No secrets in code or git history
+- ✅ Responsive on mobile devices
+- ✅ Zero unhandled errors in production logs
