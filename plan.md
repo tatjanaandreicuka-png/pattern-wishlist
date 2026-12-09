@@ -73,38 +73,38 @@
 
 ---
 
-## Phase 3: Pattern Requests (CRUD) 📝
+## Phase 3: Pattern Requests (CRUD) 📝 ✅ COMPLETE
 **Goal**: Implement viewing, creating, editing, and deleting pattern requests
 
 **Tasks**:
-- [ ] Create requests list page (`/`) showing all pattern_requests
-  - Fetch from Supabase
-  - Display: title, description, author, vote count
-  - Disable vote buttons if not authenticated
-- [ ] Create request detail view (optional, or inline)
-- [ ] Create new request page (`/requests/new`)
-  - Title input (max 255 chars, required)
-  - Description input (required)
-  - Submit button
-  - Redirect to home after success
-- [ ] Create edit request page (`/requests/[id]/edit`)
-  - Load existing request data
-  - Pre-fill form
-  - Update button
-  - Delete button
-  - Redirect to home after success
-  - Only show for authenticated user who owns the request
-- [ ] Fetch requests from Supabase with error handling
-- [ ] Implement form validation
+- [x] Create requests list page (`/`) showing all pattern_requests
+  - [x] Fetch from Supabase
+  - [x] Display: title, description, author, vote count
+  - [x] Disable vote buttons if not authenticated
+- [x] Create request detail view (optional, or inline)
+- [x] Create new request page (`/requests/new`)
+  - [x] Title input (max 255 chars, required)
+  - [x] Description input (required)
+  - [x] Submit button
+  - [x] Redirect to home after success
+- [x] Create edit request page (`/requests/[id]/edit`)
+  - [x] Load existing request data
+  - [x] Pre-fill form
+  - [x] Update button
+  - [x] Delete button
+  - [x] Redirect to home after success
+  - [x] Only show for authenticated user who owns the request
+- [x] Fetch requests from Supabase with error handling
+- [x] Implement form validation
 
 **Verification**:
-- [ ] View all requests on homepage (empty state when none exist)
-- [ ] Create a new request with title and description
-- [ ] New request appears in list immediately
-- [ ] Edit own request and verify changes persist
-- [ ] Delete own request and verify it's removed
-- [ ] Other users cannot edit/delete your requests (UI hides buttons)
-- [ ] Non-authenticated users cannot see create/edit buttons
+- [x] View all requests on homepage (empty state when none exist)
+- [x] Create a new request with title and description
+- [x] New request appears in list immediately
+- [x] Edit own request and verify changes persist
+- [x] Delete own request and verify it's removed
+- [x] Other users cannot edit/delete your requests (UI hides buttons)
+- [x] Non-authenticated users cannot see create/edit buttons
 
 ---
 
