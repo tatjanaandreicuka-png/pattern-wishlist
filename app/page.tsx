@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/lib/auth-context';
 import { Header } from './components/header';
+import { VoteButton } from './components/vote-button';
 import Link from 'next/link';
 
 interface PatternRequest {
@@ -37,7 +38,6 @@ export default function Home() {
       setRequests(data || []);
     } catch (err) {
       setError('Failed to load pattern requests');
-      console.error(err);
     } finally {
       setLoading(false);
     }
@@ -90,7 +90,7 @@ export default function Home() {
           <div className="grid gap-6 sm:grid-cols-1 lg:grid-cols-2">
             {requests.map((request) => (
               <div key={request.id} className="rounded-lg bg-white p-6 shadow">
-                <div className="flex items-start justify-between">
+                <div className="flex items-start justify-between gap-4">
                   <div className="flex-1">
                     <h3 className="text-lg font-semibold text-gray-900">
                       {request.title}
@@ -100,13 +100,13 @@ export default function Home() {
                       Created on {new Date(request.created_at).toLocaleDateString()}
                     </p>
                   </div>
-                  <div className="ml-4 text-center">
-                    <div className="text-3xl font-bold text-blue-600">
-                      {request.vote_count}
-                    </div>
-                    <p className="text-xs text-gray-600">
-                      {request.vote_count === 1 ? 'vote' : 'votes'}
-                    </p>
+                  <div className="ml-auto">
+                    <VoteButton
+                      requestId={request.id}
+                      requestUserId={request.user_id}
+                      voteCount={request.vote_count}
+                      onVoteChange={fetchRequests}
+                    />
                   </div>
                 </div>
 
